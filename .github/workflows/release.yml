@@ -1,0 +1,115 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag (e.g. v0.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # macOS Apple Silicon
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            label: macos-arm64
+
+          # macOS Intel
+          - os: macos-13
+            target: x86_64-apple-darwin
+            label: macos-x64
+
+          # Windows
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            label: windows-x64
+
+          # Linux
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            label: linux-x64
+
+    runs-on: ${{ matrix.os }}
+    name: Build · ${{ matrix.label }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── Node ──────────────────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      # ── Rust ──────────────────────────────────────────────────────────────
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # ── Linux system deps ──────────────────────────────────────────────────
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev \
+            libgtk-3-dev \
+            libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev
+
+      # ── Build ──────────────────────────────────────────────────────────────
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Code signing — set these secrets in repo settings if you have a cert
+          # APPLE_CERTIFICATE:              ${{ secrets.APPLE_CERTIFICATE }}
+          # APPLE_CERTIFICATE_PASSWORD:     ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # APPLE_SIGNING_IDENTITY:         ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          # APPLE_ID:                       ${{ secrets.APPLE_ID }}
+          # APPLE_ID_PASSWORD:              ${{ secrets.APPLE_ID_PASSWORD }}
+          # APPLE_TEAM_ID:                  ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: clawd ${{ github.ref_name }}
+          releaseBody: |
+            ## clawd ${{ github.ref_name }}
+
+            ### Download
+            | Platform | File |
+            |----------|------|
+            | macOS Apple Silicon | `clawd_*_aarch64.dmg` |
+            | macOS Intel | `clawd_*_x64.dmg` |
+            | Windows | `clawd_*_x64-setup.exe` |
+            | Linux | `clawd_*_amd64.deb` / `.AppImage` |
+
+            ### Install
+            See [README — Installation](https://github.com/${{ github.repository }}#installation) for full instructions.
+          releaseDraft: true
+          prerelease: false
+          args: --target ${{ matrix.target }}

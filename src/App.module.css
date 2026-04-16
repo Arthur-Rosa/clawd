@@ -1,0 +1,47 @@
+.app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.mainPanel {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.emptyIcon {
+  font-size: 32px;
+  opacity: 0.2;
+}
+
+.emptyHint {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.emptyHint strong {
+  color: var(--accent);
+  font-weight: 700;
+}

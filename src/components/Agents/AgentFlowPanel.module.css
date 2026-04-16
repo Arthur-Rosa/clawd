@@ -1,0 +1,222 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--bg-primary);
+}
+
+/* ── Top bar ─────────────────────────────────────────────────────────────────*/
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 20px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.topBarTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topBarHint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ── Canvas ──────────────────────────────────────────────────────────────────*/
+.canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────────*/
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.emptyIcon {
+  font-size: 32px;
+  opacity: 0.15;
+}
+
+.emptyText {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.emptyHint {
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.emptyHint strong {
+  color: var(--accent);
+}
+
+/* ── Node ────────────────────────────────────────────────────────────────────*/
+.node {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 12px 14px 10px;
+  min-width: 190px;
+  max-width: 240px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+  user-select: none;
+}
+
+.nodeRoot {
+  border-color: rgba(255, 107, 53, 0.25);
+}
+
+.nodeChild {
+  border-color: rgba(124, 58, 237, 0.2);
+  background: rgba(26, 26, 26, 0.95);
+}
+
+.node:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.nodeSelected {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent), 0 4px 20px rgba(0, 255, 136, 0.15) !important;
+}
+
+/* ── Node header ─────────────────────────────────────────────────────────────*/
+.nodeHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nodeIcon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.nodeName {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Task name ───────────────────────────────────────────────────────────────*/
+.nodeTask {
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 30px;
+}
+
+/* ── Status ──────────────────────────────────────────────────────────────────*/
+.nodeStatus {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.statusPulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+
+.statusLabel {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Sub-agent status ────────────────────────────────────────────────────────*/
+.nodeSubStatus {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Badges ──────────────────────────────────────────────────────────────────*/
+.nodeBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ── Handles — hover via ReactFlow global ────────────────────────────────────*/
+.canvas :global(.react-flow__handle:hover) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 6px var(--accent);
+}
+
+.canvas :global(.react-flow__handle-connecting) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+.canvas :global(.react-flow__handle-valid) {
+  background: var(--blue) !important;
+  border-color: var(--blue) !important;
+}
